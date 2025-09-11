@@ -1,0 +1,8 @@
+transformers
+torch
+
+accelerate
+kernels
+triton
+
+openai-harmony
