@@ -16,7 +16,8 @@ from openai_harmony import (
 )
 
 ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
-
+CHANNEL_COMMENTARY = "commentary"
+RECIPIENT_ASSISTANT = "assistant"
 
 class Messages:
 
@@ -84,7 +85,7 @@ class Messages:
         message = Message.from_author_and_content(
             Author.new(Role.TOOL, f'function.{tool_name}'),
             json.dumps(output)
-        )
+        ).with_channel(CHANNEL_COMMENTARY).with_recipient(RECIPIENT_ASSISTANT)
         self.messages.append(message)
 
 def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
