@@ -14,10 +14,13 @@ from openai_harmony import (
     ToolDescription,
     load_harmony_encoding,
 )
+import pydantic
 import torch
 
 ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
+CHANNEL_ANALYSIS = "analysis"
 CHANNEL_COMMENTARY = "commentary"
+CHANNEL_FINAL = "final"
 RECIPIENT_ASSISTANT = "assistant"
 
 
@@ -68,16 +71,12 @@ class Messages:
         message = Message.from_role_and_content(Role.USER, content)
         self.messages.append(message)
 
-    def add_assistant_tokens(self, new_tokens: List[int]) -> Optional[Dict[str, str]]:
+    def add_assistant_tokens(self, new_tokens: List[int]) -> Dict[str, Any]:
         new_messages = ENCODER.parse_messages_from_completion_tokens(
             new_tokens, Role.ASSISTANT
         )
         self.messages += new_messages
-
-        for message in new_messages:
-            maybe_tool_call = get_tool_call(message)
-            if maybe_tool_call is not None:
-                return maybe_tool_call
+        return format_assistant_response(new_messages)
 
     def add_tool_message(self, tool_name: str, output: Dict[str, Any]):
         message = (
@@ -105,14 +104,37 @@ class Messages:
         return torch.IntTensor([tokens]).to(device)
 
 
-def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
-    if message.recipient is None:
-        return
-    if len(message.content) != 1:
-        return
-    if not isinstance(message.content[0], TextContent):
-        return
-    tool_name = message.recipient
-    if tool_name.startswith("functions."):
-        tool_name = tool_name.removeprefix("functions.")
-    return {"tool_name": tool_name, "parameters": message.content[0].text}
+def format_assistant_response(messages: List[Message]):
+    analysis = None
+    tool_call = None
+    final = None
+
+    for message in messages:
+        # Case 1: This is the model's reasoning
+        if message.channel == CHANNEL_ANALYSIS:
+            analysis = get_text(message)
+
+        # Case 2: This is a tool call
+        elif message.channel == CHANNEL_COMMENTARY:
+            if message.recipient is not None:
+                tool_name = message.recipient
+                if tool_name.startswith("functions."):
+                    tool_name = tool_name.removeprefix("functions.")
+                parameters = get_text(message)
+                tool_call = {"name": tool_name, "parameters": parameters}
+
+        # Case 3: This is the final, user-facing answer
+        elif message.channel == "final":
+            final = get_text(message)
+
+    return {
+        "analysis": analysis,
+        "tool_call": tool_call,
+        "final": final,
+    }
+
+
+def get_text(message: Message) -> str:
+    assert len(message.content) == 1
+    assert isinstance(message.content[0], TextContent)
+    return message.content[0].text
