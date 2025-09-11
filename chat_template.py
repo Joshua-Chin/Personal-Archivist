@@ -76,12 +76,9 @@ class Messages:
         self.messages += new_messages
         
         for message in new_messages:
-            if message.recipient is not None:
-                tool_name = message.recipient.removeprefix('functions.')
-                assert len(message.content) == 1
-                assert isinstance(message.content[0], TextContent)
-                parameters = message.content[0].text
-                return {'tool_name': tool_name, 'parameters': parameters}
+            maybe_tool_call = get_tool_call(message)
+            if maybe_tool_call is not None:
+                return maybe_tool_call
     
     def add_tool_message(self, tool_name: str, output: Dict[str, Any]):
         message = Message.from_author_and_content(
@@ -89,3 +86,15 @@ class Messages:
             json.dumps(output)
         )
         self.messages.append(message)
+
+def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
+    if message.recipient is None:
+        return
+    if len(message.content) != 1:
+        return
+    if not isinstance(message.content[0], TextContent):
+        return
+    tool_name = message.recipient
+    if tool_name.startswith('functions.'):
+        tool_name = tool_name.removeprefix('functions.')
+    return {'tool_name': tool_name, 'parameters': message.content[0].text}
