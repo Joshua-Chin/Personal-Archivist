@@ -6,3 +6,4 @@ kernels
 triton
 
 openai-harmony
+jsonschema
