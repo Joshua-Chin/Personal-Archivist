@@ -1,6 +1,6 @@
 import datetime
 import json
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional
 from openai_harmony import (
     Author,
     Conversation,
@@ -10,11 +10,11 @@ from openai_harmony import (
     ReasoningEffort,
     Role,
     SystemContent,
+    TextContent,
     ToolDescription,
     load_harmony_encoding,
 )
 
-COMMENTARY = 'commentary'
 ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 
 
@@ -23,8 +23,8 @@ class Messages:
     def __init__(
         self,
         reasoning_effort: ReasoningEffort = ReasoningEffort.MEDIUM,
-        start_date: Union[str, None] = None,
-        system_prompt: Union[str, None] = None,
+        start_date: Optional[str] = None,
+        system_prompt: Optional[str] = None,
         tools: List[Dict[str, Any]] = [],
     ):
         system_message = Message.from_role_and_content(
@@ -71,10 +71,17 @@ class Messages:
         tokens = ENCODER.render_conversation_for_completion(conversation, Role.ASSISTANT)
         return tokens
     
-    def parse_assistant_tokens(self, new_tokens: List[int]) -> list[Message]:
+    def add_assistant_tokens(self, new_tokens: List[int]) -> Optional[Dict[str, str]]:
         new_messages = ENCODER.parse_messages_from_completion_tokens(new_tokens, Role.ASSISTANT)
         self.messages += new_messages
-        return new_messages
+        
+        for message in new_messages:
+            if message.recipient is not None:
+                tool_name = message.recipient.removeprefix('functions.')
+                assert len(message.content) == 1
+                assert isinstance(message.content[0], TextContent)
+                parameters = message.content[0].text
+                return {'tool_name': tool_name, 'parameters': parameters}
     
     def add_tool_message(self, tool_name: str, output: Dict[str, Any]):
         message = Message.from_author_and_content(
