@@ -14,6 +14,7 @@ from openai_harmony import (
     ToolDescription,
     load_harmony_encoding,
 )
+import torch
 
 ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 CHANNEL_COMMENTARY = "commentary"
@@ -67,13 +68,6 @@ class Messages:
         message = Message.from_role_and_content(Role.USER, content)
         self.messages.append(message)
 
-    def render_conversation_for_completion(self) -> List[int]:
-        conversation = Conversation.from_messages(self.messages)
-        tokens = ENCODER.render_conversation_for_completion(
-            conversation, Role.ASSISTANT
-        )
-        return tokens
-
     def add_assistant_tokens(self, new_tokens: List[int]) -> Optional[Dict[str, str]]:
         new_messages = ENCODER.parse_messages_from_completion_tokens(
             new_tokens, Role.ASSISTANT
@@ -94,6 +88,21 @@ class Messages:
             .with_recipient(RECIPIENT_ASSISTANT)
         )
         self.messages.append(message)
+
+    def render_conversation_for_completion(self) -> List[int]:
+        conversation = Conversation.from_messages(self.messages)
+        tokens = ENCODER.render_conversation_for_completion(
+            conversation, Role.ASSISTANT
+        )
+        return tokens
+
+    def render_conversation_for_completion_tensor(
+        self, device: str = "auto"
+    ) -> torch.Tensor:
+        tokens = self.render_conversation_for_completion()
+        if device == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        return torch.IntTensor([tokens]).to(device)
 
 
 def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
