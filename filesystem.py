@@ -9,13 +9,13 @@ class VirtualDirectory:
     def __init__(self, files: Dict[str, str]):
         self._fs = copy.deepcopy(files)
         
-    def list_contents(self) -> List[str]:
+    def list_contents(self) -> Dict[str, List[str]]:
         """
         List directory contents.
         """
-        return list(self._fs.keys())
+        return {"contents": list(self._fs.keys())}
     
-    def read_file(self, filename: str) -> str:
+    def read_file(self, filename: str) -> Dict[str, str]:
         """
         Read the contents of a file.
 
@@ -23,11 +23,11 @@ class VirtualDirectory:
             filename: The name of the file to read.
         """
         try:
-            return self._fs[filename]
+            return {"content": self._fs[filename]}
         except KeyError:
             raise FileNotFoundError(f"File '{filename}' does not exist.")
         
-    def write_file(self, filename: str, contents: str):
+    def write_file(self, filename: str, contents: str) -> Dict[str, str]:
         """
         Write contents to a file.
 
@@ -36,8 +36,9 @@ class VirtualDirectory:
             contents: The contents to write.
         """
         self._fs[filename] = contents
+        return {"result": "success"}
 
-    def delete_file(self, filename: str):
+    def delete_file(self, filename: str) -> Dict[str, str]:
         """
         Delete a file.
 
@@ -46,5 +47,6 @@ class VirtualDirectory:
         """
         try:
             del self._fs[filename]
+            return {"result": "success"}
         except KeyError:
             raise FileNotFoundError(f"File {filename} does not exist.")
