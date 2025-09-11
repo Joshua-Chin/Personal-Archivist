@@ -1,6 +1,7 @@
 import copy
 from typing import List, Dict
 
+
 class VirtualDirectory:
     """
     A simple in-memory virtual directory for testing LLM Agents.
@@ -8,13 +9,13 @@ class VirtualDirectory:
 
     def __init__(self, files: Dict[str, str]):
         self._fs = copy.deepcopy(files)
-        
+
     def list_contents(self) -> Dict[str, List[str]]:
         """
         List directory contents.
         """
         return {"contents": list(self._fs.keys())}
-    
+
     def read_file(self, filename: str) -> Dict[str, str]:
         """
         Read the contents of a file.
@@ -26,7 +27,7 @@ class VirtualDirectory:
             return {"content": self._fs[filename]}
         except KeyError:
             raise FileNotFoundError(f"File '{filename}' does not exist.")
-        
+
     def write_file(self, filename: str, contents: str) -> Dict[str, str]:
         """
         Write contents to a file.

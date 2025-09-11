@@ -19,6 +19,7 @@ ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 CHANNEL_COMMENTARY = "commentary"
 RECIPIENT_ASSISTANT = "assistant"
 
+
 class Messages:
 
     def __init__(
@@ -32,7 +33,9 @@ class Messages:
             Role.SYSTEM,
             SystemContent.new()
             .with_reasoning_effort(reasoning_effort)
-            .with_conversation_start_date(start_date or datetime.date.today().isoformat()),
+            .with_conversation_start_date(
+                start_date or datetime.date.today().isoformat()
+            ),
         )
 
         developer_content = DeveloperContent.new()
@@ -41,11 +44,11 @@ class Messages:
         if tools:
             tool_descriptions = []
             for tool in tools:
-                function = tool['function']
+                function = tool["function"]
                 tool_description = ToolDescription(
-                    name=function['name'],
-                    description=function['description'],
-                    parameters=function['parameters']
+                    name=function["name"],
+                    description=function["description"],
+                    parameters=function["parameters"],
                 )
                 tool_descriptions.append(tool_description)
             developer_content.with_function_tools(tool_descriptions)
@@ -61,32 +64,37 @@ class Messages:
         ]
 
     def add_user_message(self, content: str):
-        message = Message.from_role_and_content(
-            Role.USER,
-            content
-        )
+        message = Message.from_role_and_content(Role.USER, content)
         self.messages.append(message)
 
     def render_conversation_for_completion(self) -> List[int]:
         conversation = Conversation.from_messages(self.messages)
-        tokens = ENCODER.render_conversation_for_completion(conversation, Role.ASSISTANT)
+        tokens = ENCODER.render_conversation_for_completion(
+            conversation, Role.ASSISTANT
+        )
         return tokens
-    
+
     def add_assistant_tokens(self, new_tokens: List[int]) -> Optional[Dict[str, str]]:
-        new_messages = ENCODER.parse_messages_from_completion_tokens(new_tokens, Role.ASSISTANT)
+        new_messages = ENCODER.parse_messages_from_completion_tokens(
+            new_tokens, Role.ASSISTANT
+        )
         self.messages += new_messages
-        
+
         for message in new_messages:
             maybe_tool_call = get_tool_call(message)
             if maybe_tool_call is not None:
                 return maybe_tool_call
-    
+
     def add_tool_message(self, tool_name: str, output: Dict[str, Any]):
-        message = Message.from_author_and_content(
-            Author.new(Role.TOOL, f'function.{tool_name}'),
-            json.dumps(output)
-        ).with_channel(CHANNEL_COMMENTARY).with_recipient(RECIPIENT_ASSISTANT)
+        message = (
+            Message.from_author_and_content(
+                Author.new(Role.TOOL, f"function.{tool_name}"), json.dumps(output)
+            )
+            .with_channel(CHANNEL_COMMENTARY)
+            .with_recipient(RECIPIENT_ASSISTANT)
+        )
         self.messages.append(message)
+
 
 def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
     if message.recipient is None:
@@ -96,6 +104,6 @@ def get_tool_call(message: Message) -> Optional[Dict[str, str]]:
     if not isinstance(message.content[0], TextContent):
         return
     tool_name = message.recipient
-    if tool_name.startswith('functions.'):
-        tool_name = tool_name.removeprefix('functions.')
-    return {'tool_name': tool_name, 'parameters': message.content[0].text}
+    if tool_name.startswith("functions."):
+        tool_name = tool_name.removeprefix("functions.")
+    return {"tool_name": tool_name, "parameters": message.content[0].text}
