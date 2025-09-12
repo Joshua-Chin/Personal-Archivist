@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal_archivist"
+version = "0.1.0"
+description = "An agent for managing local files."
+license = "apache-2.0"
+dependencies = [
+    # ML libraries
+    "accelerate",
+    "kernels",
+    "triton",
+    "torch",
+    "transformers",
+
+    # Chat templates / validation
+    "jsonschema",
+    "pydantic",
+    "openai-harmony",
+]
+
+[tool.setuptools]
+packages = ["archivist"]
