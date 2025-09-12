@@ -15,7 +15,6 @@ from openai_harmony import (
     load_harmony_encoding,
 )
 import pydantic
-import torch
 
 ENCODER = load_harmony_encoding(HarmonyEncodingName.HARMONY_GPT_OSS)
 CHANNEL_ANALYSIS = "analysis"
@@ -71,7 +70,7 @@ class Messages:
         message = Message.from_role_and_content(Role.USER, content)
         self.messages.append(message)
 
-    def add_assistant_tokens(self, new_tokens: List[int]) -> Dict[str, Any]:
+    def parse_and_add_assistant_message(self, new_tokens: List[int]) -> "AssistantTurn":
         new_messages = ENCODER.parse_messages_from_completion_tokens(
             new_tokens, Role.ASSISTANT
         )
@@ -95,16 +94,19 @@ class Messages:
         )
         return tokens
 
-    def render_conversation_for_completion_tensor(
-        self, device: str = "auto"
-    ) -> torch.Tensor:
-        tokens = self.render_conversation_for_completion()
-        if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-        return torch.IntTensor([tokens]).to(device)
+
+class AssistantTurn(pydantic.BaseModel):
+    analysis: Optional[str]
+    tool_call: Optional["ToolCall"]
+    final: Optional[str]
 
 
-def format_assistant_response(messages: List[Message]):
+class ToolCall(pydantic.BaseModel):
+    name: str
+    parameters: str
+
+
+def format_assistant_response(messages: List[Message]) -> AssistantTurn:
     analysis = None
     tool_call = None
     final = None
@@ -121,17 +123,17 @@ def format_assistant_response(messages: List[Message]):
                 if tool_name.startswith("functions."):
                     tool_name = tool_name.removeprefix("functions.")
                 parameters = get_text(message)
-                tool_call = {"name": tool_name, "parameters": parameters}
+                tool_call = ToolCall(name=tool_name, parameters=parameters)
 
         # Case 3: This is the final, user-facing answer
         elif message.channel == "final":
             final = get_text(message)
 
-    return {
-        "analysis": analysis,
-        "tool_call": tool_call,
-        "final": final,
-    }
+    return AssistantTurn(
+        analysis=analysis,
+        tool_call=tool_call,
+        final=final,
+    )
 
 
 def get_text(message: Message) -> str:

@@ -19,7 +19,7 @@ class Tools:
             for tool_name, tool in self._tools_by_name.items()
         }
 
-    def run_tool(self, tool_name: str, parameters: str) -> Dict[str, Any]:
+    def run_tool(self, tool_name: str, parameters: str) -> Any:
         try:
             if tool_name not in self._tool_names:
                 return {
