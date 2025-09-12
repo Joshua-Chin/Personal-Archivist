@@ -8,6 +8,12 @@ class VirtualDirectory:
     """
 
     def __init__(self, files: Dict[str, str]):
+        """
+        Initializes a virtual directory.
+
+        Args:
+            files: The initial files and contents of the directory. 
+        """
         self._fs = copy.deepcopy(files)
 
     def list_contents(self) -> Dict[str, List[str]]:
