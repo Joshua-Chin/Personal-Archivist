@@ -26,19 +26,22 @@ class SandboxedFilesystem:
         absolute_path = (self.base_path / requested_path).resolve()
 
         # The core security check: Is the resulting path still inside our safe base path?
-        if self.base_path not in absolute_path.parents and absolute_path != self.base_path:
+        if (
+            self.base_path not in absolute_path.parents
+            and absolute_path != self.base_path
+        ):
             raise PermissionError("Path is outside the allowed directory.")
-            
+
         return absolute_path
 
-    def list_contents(self, directory: str ='.') -> Dict[str, List[str]]:
+    def list_contents(self, directory: str = ".") -> Dict[str, List[str]]:
         """
         List directory contents.
 
         Args:
             directory: the directory to list.
         """
-        contents = self._get_safe_path(directory).glob('*')
+        contents = self._get_safe_path(directory).glob("*")
 
         return {"contents": [str(path) for path in contents]}
 

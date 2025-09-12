@@ -45,7 +45,7 @@ class Messages:
             reasoning_effort: The level of reasoning to use.
             start_date: The start date of the conversation. Default to today.
             system_prompt: The system prompt to insert into the conversation.
-            tools: The JSON Schemas representing the tools available in the conversation. 
+            tools: The JSON Schemas representing the tools available in the conversation.
         """
         system_message = Message.from_role_and_content(
             Role.SYSTEM,
@@ -148,7 +148,7 @@ def _format_assistant_response(messages: List[Message]) -> AssistantTurn:
     Parse a list of assistant messages into an assistant turn.
 
     Args:
-        messages: The assistant's messages.  
+        messages: The assistant's messages.
     """
     analysis = None
     tool_call = None

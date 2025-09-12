@@ -12,7 +12,7 @@ class VirtualDirectory:
         Initializes a virtual directory.
 
         Args:
-            files: The initial files and contents of the directory. 
+            files: The initial files and contents of the directory.
         """
         self._fs = copy.deepcopy(files)
 

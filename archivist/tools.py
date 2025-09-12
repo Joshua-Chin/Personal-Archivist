@@ -38,9 +38,7 @@ class Tools:
         """
         try:
             if name not in self._tool_names:
-                return {
-                    "Error": f"ToolNotFoundError: The tool {name} does not exist"
-                }
+                return {"Error": f"ToolNotFoundError: The tool {name} does not exist"}
             parameters_json = json.loads(parameters)
             jsonschema.validate(
                 parameters_json, self._json_schemas[name]["function"]["parameters"]
