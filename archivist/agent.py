@@ -58,6 +58,7 @@ class Agent:
             # Case 2: The model provides a final answer
             elif assistant_turn.final:
                 if self.verbose:
+                    print(f"🤔 Thought: {assistant_turn.analysis}")
                     print(f"✅ Agent: {assistant_turn.final}")
                 # The agent's turn is over, break the inner loop to wait for new user input
                 return assistant_turn.final
