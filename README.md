@@ -1,7 +1,7 @@
 
 # Personal Archivist: A Local-First AI Agent
 
-The Personal Archivist is a personal project to explore the basics of agentic AI systems and to determine if they can be run effectively on local hardware. It is a minimalist, from-scratch implementation of an agentic loop, leveraging the `[openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b)` model and `openai-harmony` format. The agent is provided tools to safely interact with the local filesystem, allow it to read, write and modify local files.
+The Personal Archivist is a personal project to explore the basics of agentic AI systems and to determine if they can be run effectively on local hardware. It is a minimalist, from-scratch implementation of an agentic loop, leveraging the [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) model and `openai-harmony` format. The agent is provided tools to safely interact with the local filesystem, allow it to read, write and modify local files.
 
 ## Example Output
 
@@ -83,7 +83,7 @@ You can interact with the agent using a simple script. Create a file `main.py`:
 ```python
 from archivist.agent import Agent
 from archivist.model import get_model
-from archivist.toolkits.filesystem import Filesystem
+from archivist.toolkits.filesystem import SandboxedFilesystem
 from archivist.tools import Tools
 
 # Define a safe directory for the agent to work in
@@ -95,7 +95,7 @@ SAFE_DIRECTORY = "./sandbox"
 model = get_model()
 
 # Construct the filesystem toolkit and tools
-fs = Filesystem(base_directory=SAFE_DIRECTORY)
+fs = SandboxedFilesystem(base_directory=SAFE_DIRECTORY)
 tools = Tools(fs)
 
 # Initialize and run the agent
