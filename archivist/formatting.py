@@ -69,7 +69,7 @@ class Messages:
                     parameters=function["parameters"],
                 )
                 tool_descriptions.append(tool_description)
-            developer_content.with_function_tools(tool_descriptions)
+            developer_content = developer_content.with_function_tools(tool_descriptions)
 
         developer_message = Message.from_role_and_content(
             Role.DEVELOPER,
