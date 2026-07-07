@@ -83,7 +83,7 @@ You can interact with the agent using a simple script. Create a file `main.py`:
 ```python
 from archivist.agent import Agent
 from archivist.model import get_model
-from archivist.toollkits.filesystem import Filesystem
+from archivist.toolkits.filesystem import Filesystem
 from archivist.tools import Tools
 
 # Define a safe directory for the agent to work in
